@@ -371,12 +371,12 @@ const SwipeToAccept = ({ onSwipeComplete }) => {
     if (!isDragging) return;
     const currentX = getEventX(e);
     const deltaX = currentX - startXRef.current;
-    
+
     if (containerRef.current) {
       const containerWidth = containerRef.current.clientWidth;
       const handleWidth = 48; // w-12 is 48px
       const maxDragX = containerWidth - handleWidth - 8; // margins (left-1, etc.)
-      
+
       const newDragX = Math.max(0, Math.min(deltaX, maxDragX));
       setDragX(newDragX);
     }
@@ -390,7 +390,7 @@ const SwipeToAccept = ({ onSwipeComplete }) => {
       const containerWidth = containerRef.current.clientWidth;
       const handleWidth = 48;
       const maxDragX = containerWidth - handleWidth - 8;
-      
+
       if (dragX >= maxDragX * 0.9) {
         setDragX(maxDragX);
         onSwipeComplete();
@@ -404,12 +404,12 @@ const SwipeToAccept = ({ onSwipeComplete }) => {
     if (isDragging) {
       const onMove = (e) => handleMove(e);
       const onEnd = () => handleEnd();
-      
+
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onEnd);
       window.addEventListener("touchmove", onMove);
       window.addEventListener("touchend", onEnd);
-      
+
       return () => {
         window.removeEventListener("mousemove", onMove);
         window.removeEventListener("mouseup", onEnd);
@@ -425,17 +425,17 @@ const SwipeToAccept = ({ onSwipeComplete }) => {
   const opacity = 1 - (dragX / (maxDrag || 1));
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="w-full h-14 bg-red-50 border border-red-200 rounded-2xl relative flex items-center justify-center overflow-hidden select-none"
     >
-      <div 
+      <div
         className="absolute left-0 top-0 bottom-0 bg-red-100/60 pointer-events-none"
         style={{ width: `${dragX + handleWidth + 4}px` }}
       />
-      
-      <span 
-        className="text-red-700 font-bold text-sm tracking-wide pointer-events-none z-10 select-none transition-opacity duration-75"
+
+      <span
+        className="text-red-700 text-center font-bold text-sm tracking-wide pointer-events-none z-10 select-none transition-opacity duration-75"
         style={{ opacity }}
       >
         Swipe to Accept & Navigate
