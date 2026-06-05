@@ -26,9 +26,15 @@ class EmergencyChime {
 
     if (this.onPulseCallback) {
       this.onPulseCallback();
+      if (navigator.vibrate) {
+        navigator.vibrate(500);
+      }
       this.intervalId = setInterval(() => {
         if (this.onPulseCallback) {
           this.onPulseCallback();
+        }
+        if (navigator.vibrate) {
+          navigator.vibrate(500);
         }
       }, 1500);
     }
@@ -43,6 +49,9 @@ class EmergencyChime {
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
+    }
+    if (navigator.vibrate) {
+      navigator.vibrate(0);
     }
     this.onPulseCallback = null;
   }
