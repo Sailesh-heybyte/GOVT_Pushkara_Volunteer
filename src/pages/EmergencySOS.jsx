@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import clsx from "clsx";
 import { emergencyChime } from "@/utils/audio";
 import apEmblem from "@/assets/ap-emblem.svg";
@@ -230,12 +230,7 @@ function EmergencySOS() {
 
           {/* Docked Action Footer */}
           <div className="sticky bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-100 p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] shrink-0">
-            <button
-              onClick={handleAccept}
-              className="w-full bg-red-600 hover:bg-red-700 text-white py-4 px-6 rounded-2xl font-bold flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] shadow-md shadow-red-600/20"
-            >
-              Accept & Navigate to Pilgrim
-            </button>
+            <SwipeToAccept onSwipeComplete={handleAccept} />
           </div>
         </div>
       )}
@@ -356,3 +351,106 @@ function EmergencySOS() {
 }
 
 export default EmergencySOS;
+
+const SwipeToAccept = ({ onSwipeComplete }) => {
+  const containerRef = useRef(null);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startXRef = useRef(0);
+
+  const getEventX = (e) => {
+    return e.touches ? e.touches[0].clientX : e.clientX;
+  };
+
+  const handleStart = (e) => {
+    setIsDragging(true);
+    startXRef.current = getEventX(e);
+  };
+
+  const handleMove = (e) => {
+    if (!isDragging) return;
+    const currentX = getEventX(e);
+    const deltaX = currentX - startXRef.current;
+    
+    if (containerRef.current) {
+      const containerWidth = containerRef.current.clientWidth;
+      const handleWidth = 48; // w-12 is 48px
+      const maxDragX = containerWidth - handleWidth - 8; // margins (left-1, etc.)
+      
+      const newDragX = Math.max(0, Math.min(deltaX, maxDragX));
+      setDragX(newDragX);
+    }
+  };
+
+  const handleEnd = () => {
+    if (!isDragging) return;
+    setIsDragging(false);
+
+    if (containerRef.current) {
+      const containerWidth = containerRef.current.clientWidth;
+      const handleWidth = 48;
+      const maxDragX = containerWidth - handleWidth - 8;
+      
+      if (dragX >= maxDragX * 0.9) {
+        setDragX(maxDragX);
+        onSwipeComplete();
+      } else {
+        setDragX(0);
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      const onMove = (e) => handleMove(e);
+      const onEnd = () => handleEnd();
+      
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onEnd);
+      window.addEventListener("touchmove", onMove);
+      window.addEventListener("touchend", onEnd);
+      
+      return () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onEnd);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("touchend", onEnd);
+      };
+    }
+  }, [isDragging, dragX]);
+
+  const containerWidth = containerRef.current ? containerRef.current.clientWidth : 300;
+  const handleWidth = 48;
+  const maxDrag = containerWidth - handleWidth - 8;
+  const opacity = 1 - (dragX / (maxDrag || 1));
+
+  return (
+    <div 
+      ref={containerRef}
+      className="w-full h-14 bg-red-50 border border-red-200 rounded-2xl relative flex items-center justify-center overflow-hidden select-none"
+    >
+      <div 
+        className="absolute left-0 top-0 bottom-0 bg-red-100/60 pointer-events-none"
+        style={{ width: `${dragX + handleWidth + 4}px` }}
+      />
+      
+      <span 
+        className="text-red-700 font-bold text-sm tracking-wide pointer-events-none z-10 select-none transition-opacity duration-75"
+        style={{ opacity }}
+      >
+        Swipe to Accept & Navigate
+      </span>
+
+      <div
+        onMouseDown={handleStart}
+        onTouchStart={handleStart}
+        className="absolute left-1 top-1 bottom-1 w-12 bg-red-600 hover:bg-red-700 rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing shadow-md text-white z-20 transition-transform duration-75 ease-out select-none"
+        style={{ transform: `translateX(${dragX}px)` }}
+      >
+        <svg className="w-5 h-5 fill-none stroke-current stroke-[2.5]" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+        </svg>
+      </div>
+    </div>
+  );
+};
